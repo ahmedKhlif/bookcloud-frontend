@@ -1,0 +1,267 @@
+.admin-users .toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+.admin-users .tool-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-users .search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  min-width: min(520px, 70vw);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.admin-users .search input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+}
+
+.admin-users .count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-users .table {
+  overflow: hidden;
+}
+
+.admin-users .tr {
+  display: grid;
+  grid-template-columns: 1.1fr 1.1fr 1.6fr 1.1fr 0.9fr 0.9fr;
+  gap: 12px;
+  padding: 12px 14px;
+  align-items: center;
+}
+
+.admin-users .th {
+  font-weight: 700;
+  opacity: 0.9;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.admin-users .row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.admin-users .row:last-child {
+  border-bottom: none;
+}
+
+.admin-users .r {
+  text-align: right;
+}
+
+.admin-users .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.admin-users .ghost {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.78);
+  padding: 0.45rem 0.65rem;
+  border-radius: 12px;
+  font-family: var(--font-heading);
+}
+
+.admin-users .ghost.danger {
+  border-color: rgba(231, 76, 60, 0.35);
+  color: rgba(255, 180, 168, 0.92);
+}
+
+.admin-users .ghost--ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.55rem;
+  min-width: 2.25rem;
+  line-height: 0;
+}
+
+.admin-users .pill {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.admin-users .pill.ok {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.admin-users .pill.bad {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.admin-users .role {
+  width: 100%;
+  border-radius: 10px;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: inherit;
+}
+
+.admin-users .mono {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+.admin-users .strong {
+  font-weight: 800;
+}
+
+.admin-users .muted {
+  opacity: 0.82;
+}
+
+.admin-users .small {
+  font-size: 12px;
+}
+
+.admin-users .empty {
+  opacity: 0.85;
+  padding: 18px 4px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  z-index: 60;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 61;
+}
+
+.modal-card {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 2rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 1rem;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.modal-card--narrow {
+  width: min(520px, 100%);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.modal-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--font-heading);
+}
+
+.modal-body {
+  margin-top: 0.9rem;
+  overflow: auto;
+  min-height: 0;
+  padding-right: 0.2rem;
+}
+
+.modal-foot {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+}
+
+.form label {
+  display: grid;
+  gap: 6px;
+}
+
+.form label span {
+  display: block;
+  font-weight: 800;
+  opacity: 0.9;
+}
+
+.form input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.22);
+  color: inherit;
+  outline: none;
+}
+
+.form input:focus {
+  border-color: rgba(0, 212, 255, 0.35);
+}
+
+.delete-msg {
+  margin: 0;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+@media (max-width: 920px) {
+  .admin-users .toolbar,
+  .admin-users .tool-left {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-users .search {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .admin-users .table {
+    overflow-x: auto;
+  }
+
+  .admin-users .tr {
+    min-width: 840px;
+  }
+}

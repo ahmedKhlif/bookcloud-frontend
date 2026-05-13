@@ -1,0 +1,5 @@
+CLOUDINARY_CLOUD_NAME=dwpglwihw
+CLOUDINARY_API_KEY=126295647267163
+CLOUDINARY_API_SECRET=OPRnmE4NKETyDxY11Op3yWeb04E
+BOOKCLOUD_API_URL=https://bookcloud-back-production.up.railway.app
+APP_FRONTEND_ORIGIN=https://bookcloud-frontend.vercel.app

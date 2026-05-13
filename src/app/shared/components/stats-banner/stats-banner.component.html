@@ -1,0 +1,31 @@
+<section class="stats-strip">
+  <div class="stat-item">
+    <span
+      class="stat-value"
+      data-live-stat="books"
+      [attr.data-count-end]="stats.books"
+      [attr.data-prefix]="'STATS.BOOKS_PREFIX' | translate"
+    >0</span>
+    <span class="stat-label">{{ 'STATS.BOOKS' | translate }}</span>
+  </div>
+  <div class="stat-divider" aria-hidden="true"></div>
+  <div class="stat-item">
+    <span
+      class="stat-value"
+      data-live-stat="members"
+      [attr.data-count-end]="stats.members"
+      [attr.data-prefix]="'STATS.MEMBERS_PREFIX' | translate"
+    >0</span>
+    <span class="stat-label">{{ 'STATS.MEMBERS' | translate }}</span>
+  </div>
+  <div class="stat-divider" aria-hidden="true"></div>
+  <div class="stat-item">
+    <span class="stat-value" data-count-end="98" data-suffix="%">0</span>
+    <span class="stat-label">{{ 'STATS.SATISFACTION' | translate }}</span>
+  </div>
+  <div class="stat-divider" aria-hidden="true"></div>
+  <div class="stat-item">
+    <span class="stat-value" data-count-end="24" data-suffix="/7">0</span>
+    <span class="stat-label">{{ 'STATS.ACCESS' | translate }}</span>
+  </div>
+</section>

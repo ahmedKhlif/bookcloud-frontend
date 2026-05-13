@@ -1,0 +1,326 @@
+<section class="admin-layout">
+  <app-admin-sidebar />
+
+  <div class="admin-main">
+    <app-admin-topbar section="Admin" page="Tableau de bord" [showSearch]="true">
+      <button type="button" class="topbtn" disabled>
+        <app-hero-icon name="plus" size="sm" />
+        <span>Nouveau</span>
+      </button>
+    </app-admin-topbar>
+
+    <div class="admin-scroll">
+      <app-admin-page-head
+        badge="ADMIN"
+        title="Vue d'ensemble"
+        subtitle="Indicateurs · tendances · actions rapides"
+      >
+        <canvas #bgCanvas class="head-canvas" aria-hidden="true"></canvas>
+      </app-admin-page-head>
+
+      <main class="content">
+      <div class="state" *ngIf="loading">Chargement…</div>
+      <div class="state err" *ngIf="error">Impossible de charger le tableau de bord.</div>
+
+      <div #gridRoot class="grid" *ngIf="!loading && !error && overview as o">
+        <article class="kpi glass">
+          <div class="kpi-head">
+            <div class="kpi-ico"><app-hero-icon name="book-open" size="lg" /></div>
+            <div class="kpi-meta">
+              <div class="kpi-label">Livres</div>
+              <div class="kpi-hint">Total · copies · disponibilité</div>
+            </div>
+          </div>
+          <div class="kpi-val">{{ o.totalBooks }}</div>
+          <div class="kpi-sub">
+            <span class="muted">{{ o.availableCopies }}</span><span class="muted"> dispo</span>
+            <span class="sep">·</span>
+            <span class="muted">{{ o.borrowedCopies }}</span><span class="muted"> emprunté</span>
+          </div>
+        </article>
+
+        <article class="kpi glass">
+          <div class="kpi-head">
+            <div class="kpi-ico"><app-hero-icon name="cube" size="lg" /></div>
+            <div class="kpi-meta">
+              <div class="kpi-label">Emprunts</div>
+              <div class="kpi-hint">Actifs · en retard · aujourd’hui</div>
+            </div>
+          </div>
+          <div class="kpi-val">{{ o.activeLoans }}</div>
+          <div class="kpi-sub">
+            <span class="muted">{{ o.overdueLoans }}</span><span class="muted"> retard</span>
+            <span class="sep">·</span>
+            <span class="muted">{{ o.loansToday }}</span><span class="muted"> aujourd’hui</span>
+          </div>
+        </article>
+
+        <article class="kpi glass">
+          <div class="kpi-head">
+            <div class="kpi-ico"><app-hero-icon name="users" size="lg" /></div>
+            <div class="kpi-meta">
+              <div class="kpi-label">Utilisateurs</div>
+              <div class="kpi-hint">Total · nouveaux · actifs</div>
+            </div>
+          </div>
+          <div class="kpi-val">{{ o.totalUsers }}</div>
+          <div class="kpi-sub">
+            <span class="muted">{{ o.newUsersThisMonth }}</span><span class="muted"> ce mois</span>
+            <span class="sep">·</span>
+            <span class="muted">{{ o.activeUsers }}</span><span class="muted"> actifs</span>
+          </div>
+        </article>
+
+        <article class="kpi glass">
+          <div class="kpi-head">
+            <div class="kpi-ico"><app-hero-icon name="bookmark" size="lg" /></div>
+            <div class="kpi-meta">
+              <div class="kpi-label">Réservations</div>
+              <div class="kpi-hint">En attente · confirmées</div>
+            </div>
+          </div>
+          <div class="kpi-val">{{ o.pendingReservations }}</div>
+          <div class="kpi-sub">
+            <span class="muted">{{ o.approvedReservations }}</span><span class="muted"> confirmées</span>
+          </div>
+        </article>
+
+        <section class="panel glass span-4">
+          <header class="panel-head">
+            <h2>Donut · répartition</h2>
+            <span class="hint">Disponible · emprunté · réservé</span>
+          </header>
+          <div class="donut" *ngIf="overview as ov">
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="donut-track" cx="60" cy="60" r="44"></circle>
+                <ng-container *ngFor="let s of pieSegments().items">
+                  <circle
+                    class="donut-seg"
+                    cx="60"
+                    cy="60"
+                    r="44"
+                    [attr.stroke]="s.color"
+                    [attr.stroke-dasharray]="s.dasharray"
+                  ></circle>
+                </ng-container>
+              </svg>
+              <div class="donut-center">
+                <strong class="mono">{{ pieSegments().total }}</strong>
+                <span>copies</span>
+              </div>
+            </div>
+            <div class="donut-legend">
+              <div class="lg" *ngFor="let s of pieSegments().items">
+                <span class="swatch" [style.background]="s.color"></span>
+                <span class="txt">{{ s.label }}</span>
+                <span class="val mono">{{ s.value }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel glass span-8">
+          <header class="panel-head">
+            <h2>Livres par catégorie</h2>
+            <span class="hint">Top catégories</span>
+          </header>
+          <div class="bars" *ngIf="byCategory.length; else emptyBars">
+            <div class="bar" *ngFor="let c of byCategory">
+              <div class="bar-head">
+                <span class="bar-name">{{ c.categoryName }}</span>
+                <span class="bar-val mono">{{ c.books }}</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" [style.width.%]="(c.books / categoryMax()) * 100"></div>
+              </div>
+            </div>
+          </div>
+          <ng-template #emptyBars>
+            <div class="muted">Aucune donnée de catégories.</div>
+          </ng-template>
+        </section>
+
+        <section class="panel glass span-8">
+          <header class="panel-head">
+            <h2>Line chart · activité</h2>
+            <span class="hint">Emprunts · inscriptions · réservations</span>
+          </header>
+          <div class="chart-wrap" *ngIf="monthlySeries().length; else chartEmpty">
+            <svg class="chart" viewBox="0 0 520 160" preserveAspectRatio="none" aria-hidden="true">
+              <g class="chart-grid">
+                <line x1="12" y1="12" x2="508" y2="12"></line>
+                <line x1="12" y1="46" x2="508" y2="46"></line>
+                <line x1="12" y1="80" x2="508" y2="80"></line>
+                <line x1="12" y1="114" x2="508" y2="114"></line>
+              </g>
+              <polyline class="line line-loans" [attr.points]="linePoints(seriesLoans())"></polyline>
+              <polyline class="line line-signups" [attr.points]="linePoints(seriesSignups())"></polyline>
+              <polyline class="line line-reservations" [attr.points]="linePoints(seriesReservations())"></polyline>
+              <g class="chart-points">
+                <circle
+                  *ngFor="let p of linePlotPoints(seriesLoans())"
+                  class="point point-loans"
+                  [attr.cx]="p.x"
+                  [attr.cy]="p.y"
+                  r="3.5"
+                ></circle>
+                <circle
+                  *ngFor="let p of linePlotPoints(seriesSignups())"
+                  class="point point-signups"
+                  [attr.cx]="p.x"
+                  [attr.cy]="p.y"
+                  r="3.5"
+                ></circle>
+                <circle
+                  *ngFor="let p of linePlotPoints(seriesReservations())"
+                  class="point point-reservations"
+                  [attr.cx]="p.x"
+                  [attr.cy]="p.y"
+                  r="3.5"
+                ></circle>
+              </g>
+            </svg>
+            <div class="legend">
+              <span class="dot dot-loans"></span><span>Emprunts</span>
+              <span class="dot dot-signups"></span><span>Inscriptions</span>
+              <span class="dot dot-reservations"></span><span>Réservations</span>
+            </div>
+            <div class="xlab">
+              <span class="muted">{{ monthlySeries()[0].month }}</span>
+              <span class="muted">{{ monthlySeries()[monthlySeries().length - 1].month }}</span>
+            </div>
+          </div>
+          <ng-template #chartEmpty>
+            <div class="muted">Aucune donnée de série.</div>
+          </ng-template>
+        </section>
+
+        <section class="panel glass span-6">
+          <header class="panel-head">
+            <h2>Réservations</h2>
+            <span class="hint">En attente vs confirmées</span>
+          </header>
+          <div class="bars" *ngIf="overview as ov">
+            <div class="bar" *ngFor="let r of reservationBars()">
+              <div class="bar-head">
+                <span class="bar-name">{{ r.label }}</span>
+                <span class="bar-val mono">{{ r.value }}</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" [class.bar-fill--purple]="r.tone === 'purple'" [style.width.%]="(r.value / reservationMax()) * 100"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel glass span-6">
+          <header class="panel-head">
+            <h2>État des emprunts</h2>
+            <span class="hint">Actifs · retard · aujourd’hui</span>
+          </header>
+          <div class="vchart" *ngIf="overview as ov">
+            <div class="vcol" *ngFor="let b of loanStatusBars()">
+              <div class="vbar-wrap">
+                <div class="vbar" [class.vbar--cyan]="b.tone === 'cyan'" [class.vbar--amber]="b.tone === 'amber'" [style.height.%]="(b.value / loanStatusMax()) * 100"></div>
+              </div>
+              <span class="vval mono">{{ b.value }}</span>
+              <span class="vlab">{{ b.label }}</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel glass span-4">
+          <header class="panel-head">
+            <h2>🔥 Top livres (emprunts)</h2>
+            <span class="hint">Les plus empruntés</span>
+          </header>
+          <div class="toplist" *ngIf="topBorrowed.length; else emptyTopBorrowed">
+            <div class="toprow" *ngFor="let b of topBorrowed; index as i">
+              <div class="rank">{{ i + 1 }}</div>
+              <div class="meta">
+                <div class="title">{{ b.title }}</div>
+                <div class="muted small">{{ b.author }}</div>
+              </div>
+              <div class="r mono">{{ b.borrowCount }}</div>
+            </div>
+          </div>
+          <ng-template #emptyTopBorrowed>
+            <div class="muted">Aucune donnée.</div>
+          </ng-template>
+        </section>
+
+        <section class="panel glass span-4">
+          <header class="panel-head">
+            <h2>⭐ Top livres (favoris)</h2>
+            <span class="hint">Les plus populaires</span>
+          </header>
+          <div class="toplist" *ngIf="topFavorited.length; else emptyTopFav">
+            <div class="toprow" *ngFor="let b of topFavorited; index as i">
+              <div class="rank">{{ i + 1 }}</div>
+              <div class="meta">
+                <div class="title">{{ b.title }}</div>
+                <div class="muted small">{{ b.author }}</div>
+              </div>
+              <div class="r mono">{{ b.favoriteCount }}</div>
+            </div>
+          </div>
+          <ng-template #emptyTopFav>
+            <div class="muted">Aucune donnée.</div>
+          </ng-template>
+        </section>
+
+        <section class="panel glass span-4">
+          <header class="panel-head">
+            <h2>Top utilisateurs</h2>
+            <span class="hint">Les plus actifs (emprunts)</span>
+          </header>
+          <div class="toplist" *ngIf="topUsers.length; else emptyTopUsers">
+            <div class="toprow" *ngFor="let u of topUsers; index as i">
+              <div class="rank">{{ i + 1 }}</div>
+              <div class="meta">
+                <div class="title">{{ u.displayName }}</div>
+                <div class="muted small">{{ u.email || u.userUid }}</div>
+              </div>
+              <div class="r mono">{{ u.totalLoans }}</div>
+            </div>
+          </div>
+          <ng-template #emptyTopUsers>
+            <div class="muted">Aucune donnée.</div>
+          </ng-template>
+        </section>
+
+        <section class="panel glass span-12">
+          <header class="panel-head">
+            <h2>Actions rapides</h2>
+            <span class="hint">Raccourcis catalogue</span>
+          </header>
+          <div class="actions">
+            <a class="action" routerLink="/catalogue">
+              <span class="a-ico"><app-hero-icon name="book-open" size="lg" /></span>
+              <span class="a-txt">
+                <strong>Ouvrir le catalogue</strong>
+                <em>Recherche & gestion</em>
+              </span>
+            </a>
+            <a class="action" routerLink="/authors">
+              <span class="a-ico"><app-hero-icon name="pencil-square" size="lg" /></span>
+              <span class="a-txt">
+                <strong>Liste des auteurs</strong>
+                <em>Page publique</em>
+              </span>
+            </a>
+            <a class="action" routerLink="/categories">
+              <span class="a-ico"><app-hero-icon name="tag" size="lg" /></span>
+              <span class="a-txt">
+                <strong>Liste des catégories</strong>
+                <em>Page publique</em>
+              </span>
+            </a>
+          </div>
+        </section>
+      </div>
+      </main>
+    </div>
+  </div>
+</section>
